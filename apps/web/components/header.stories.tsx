@@ -1,12 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { DEMO_ORG } from '@/demo-org';
+import { ConversationsProvider } from './conversations-provider';
 import { Header, policyLine } from './header';
+import { SidebarProvider } from './ui/sidebar';
 
 const meta: Meta<typeof Header> = {
   component: Header,
   title: 'components/Header',
   args: { org: DEMO_ORG },
+  decorators: [
+    (Story) => (
+      <ConversationsProvider>
+        <SidebarProvider className="min-h-0 flex-col">
+          <Story />
+        </SidebarProvider>
+      </ConversationsProvider>
+    ),
+  ],
 };
 export default meta;
 
