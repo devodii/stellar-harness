@@ -1,5 +1,5 @@
-import type { AppError, ContractsSummary, ScfProject, Snapshot } from '@harness/schema';
 import type { ExpertContract } from '@harness/stellar-tools/contracts';
+import type { AppError, ContractsSummary, ScfProject, Snapshot } from '../../schema';
 import { enumerateContracts } from './enumerate';
 import {
   archivedExportRows,

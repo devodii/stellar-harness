@@ -1,11 +1,4 @@
 import {
-  type AppError,
-  NETWORK_PROFILES,
-  RentSummary,
-  type Snapshot,
-  toAppError,
-} from '@harness/schema';
-import {
   contractCodeKey,
   contractInstanceKey,
   fetchSimulationSource,
@@ -15,6 +8,7 @@ import {
   simulationSourceFor,
   stroopsToXlm,
 } from '@harness/stellar-tools/contracts';
+import { type AppError, NETWORK_PROFILES, RentSummary, type Snapshot, toAppError } from '../schema';
 import type {
   Emit,
   Fetcher,
