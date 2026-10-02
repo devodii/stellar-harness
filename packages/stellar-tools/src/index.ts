@@ -1,4 +1,5 @@
 export * from './adapters';
+export * from './core/account-entry';
 export type { ContractToolContext } from './contracts/context';
 export * from './core/cache';
 export * from './core/clients';
@@ -8,6 +9,7 @@ export * from './core/expert';
 export * from './core/horizon';
 export * from './core/http';
 export * from './core/log';
+export * from './core/network';
 export * from './core/retry';
 export * from './core/rpc';
 export * from './core/semaphore';
