@@ -1,20 +1,15 @@
 export const TONES = ['default', 'muted', 'primary', 'success', 'warning', 'destructive'] as const;
 export type Tone = (typeof TONES)[number];
 
+// The design tokens tune --primary (light) and --destructive (dark) as surfaces, so text in those
+// tones is derived from the same tokens with relative color syntax to keep it readable.
 export const TONE_TEXT: Record<Tone, string> = {
   default: 'text-foreground',
   muted: 'text-muted-foreground',
-  primary: 'text-primary',
+  primary:
+    'text-[color:oklch(from_var(--primary)_calc(l_-_0.3)_c_h)] dark:text-[color:oklch(from_var(--primary)_calc(l_+_0.3)_c_h)]',
   success: 'text-success',
   warning: 'text-warning',
-  destructive: 'text-destructive',
-};
-
-export const TONE_SURFACE: Record<Tone, string> = {
-  default: 'border-border bg-card text-card-foreground',
-  muted: 'border-border bg-muted text-muted-foreground',
-  primary: 'border-primary/40 bg-primary/10 text-foreground',
-  success: 'border-success/40 bg-success/10 text-success',
-  warning: 'border-warning/40 bg-warning/10 text-warning',
-  destructive: 'border-destructive/40 bg-destructive/10 text-destructive',
+  destructive:
+    'text-destructive dark:text-[color:oklch(from_var(--destructive)_calc(l_+_0.32)_calc(c_*_1.6)_h)]',
 };
