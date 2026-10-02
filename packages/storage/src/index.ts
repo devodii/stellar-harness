@@ -1,16 +1,26 @@
-export * from './factory';
-export * from './json-file';
-export * from './jsonl';
-export * from './memory';
-export * from './paths';
-export * from './pg/batch';
-export * from './pg/cache';
-export * from './pg/import-cache';
-export * from './pg/import-files';
-export * from './pg/import-progress';
-export * from './pg/migrate';
-export * from './pg/scan-store';
-export * from './pg/sql';
-export * from './pg/storage';
-export * from './query';
-export * from './storage';
+// swap this file for a database adapter when orgs are real
+import type { Action, Org } from '@harness/schema';
+
+export interface Storage {
+  getOrg(): Promise<Org>;
+  listActions(): Promise<Action[]>;
+  putAction(action: Action): Promise<void>;
+}
+
+export class MemoryStorage implements Storage {
+  readonly #actions = new Map<string, Action>();
+
+  constructor(private readonly org: Org) {}
+
+  async getOrg(): Promise<Org> {
+    return this.org;
+  }
+
+  async listActions(): Promise<Action[]> {
+    return [...this.#actions.values()].reverse();
+  }
+
+  async putAction(action: Action): Promise<void> {
+    this.#actions.set(action.id, action);
+  }
+}
