@@ -230,21 +230,15 @@ importers:
 
   packages/scanner:
     dependencies:
-      '@harness/schema':
-        specifier: workspace:*
-        version: link:../schema
-      '@harness/stellar-tools':
-        specifier: workspace:*
-        version: link:../stellar-tools
-      '@harness/storage':
-        specifier: workspace:*
-        version: link:../storage
       '@stellar/anchor-tests':
         specifier: 0.6.22
         version: 0.6.22
       '@stellar/stellar-sdk':
         specifier: 17.2.1
         version: 17.2.1
+      smol-toml:
+        specifier: 1.9.0
+        version: 1.9.0
       zod:
         specifier: 4.6.5
         version: 4.6.5
