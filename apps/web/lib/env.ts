@@ -7,7 +7,6 @@ import { memo } from './memo';
 
 const serverShape = {
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  ANCHOR_DOMAIN: z.string().min(1).optional(),
 };
 
 const chatShape = {
@@ -16,7 +15,7 @@ const chatShape = {
 };
 
 const dbShape = {
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required to store pilot requests'),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required to read the report'),
 };
 
 const loadRootEnv = memo(() => {

@@ -9,8 +9,9 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
 } from '@/components/ai-elements/prompt-input';
+import { ChatGuide } from '@/components/chat-guide';
 
-export const COMPOSER_PLACEHOLDER = "Ask about the organisation's accounts, contracts or anchor";
+export const COMPOSER_PLACEHOLDER = "Ask about the demo company's accounts and contracts";
 
 export interface ChatComposerProps {
   onSubmit: (text: string) => void;
@@ -38,7 +39,8 @@ export function ChatComposer({
       <PromptInputBody>
         <PromptInputTextarea placeholder={COMPOSER_PLACEHOLDER} disabled={disabled} />
       </PromptInputBody>
-      <PromptInputFooter className="justify-end">
+      <PromptInputFooter>
+        <ChatGuide />
         <PromptInputSubmit status={status} onStop={onStop} disabled={disabled} />
       </PromptInputFooter>
     </PromptInput>
