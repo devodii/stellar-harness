@@ -1,54 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { commandSteps, parseScanArgs } from './args';
-import { parseDuration } from './duration';
-
-describe('parseDuration', () => {
-  it('parses days, hours and minutes', () => {
-    expect(parseDuration('7d')).toBe(604_800);
-    expect(parseDuration('24h')).toBe(86_400);
-    expect(parseDuration('30m')).toBe(1_800);
-  });
-
-  it('rejects malformed values', () => {
-    expect(() => parseDuration('7 days')).toThrow(/Invalid duration/);
-  });
-});
+import { parseScanArgs } from './args';
 
 describe('parseScanArgs', () => {
-  it('parses every flag', () => {
-    expect(
-      parseScanArgs([
-        'failures',
-        '--limit',
-        '20',
-        '--window',
-        '1d',
-        '--no-cache',
-        '--new-snapshot',
-        '--concurrency',
-        'horizon.stellar.org=4',
-        '--concurrency',
-        'mainnet.sorobanrpc.com=6',
-      ]),
-    ).toEqual({
-      command: 'failures',
-      limit: 20,
-      windowSeconds: 86_400,
-      noCache: true,
-      newSnapshot: true,
-      concurrency: { 'horizon.stellar.org': 4, 'mainnet.sorobanrpc.com': 6 },
+  it('reads a ledger range for txs', () => {
+    expect(parseScanArgs(['txs', '--from', '100', '--to', '200'])).toEqual({
+      command: 'txs',
+      from: 100,
+      to: 200,
+    });
+    expect(parseScanArgs(['--', 'txs', '--from=5', '--to=5'])).toEqual({
+      command: 'txs',
+      from: 5,
+      to: 5,
     });
   });
 
-  it('rejects unknown commands and bad flags', () => {
-    expect(() => parseScanArgs(['nope'])).toThrow(/usage/);
-    expect(() => parseScanArgs(['anchors', '--limit', '0'])).toThrow(/--limit/);
-    expect(() => parseScanArgs(['anchors', '--concurrency', 'x'])).toThrow(/--concurrency/);
+  it('takes no options for contracts and all', () => {
+    expect(parseScanArgs(['contracts'])).toEqual({ command: 'contracts' });
+    expect(parseScanArgs(['all'])).toEqual({ command: 'all' });
+    expect(() => parseScanArgs(['all', '--from', '1'])).toThrow('usage');
   });
 
-  it('runs anchors first when scanning everything', () => {
-    expect(commandSteps('all')[0]).toBe('anchors');
-    expect(commandSteps('all').at(-1)).toBe('report');
-    expect(commandSteps('rent')).toEqual(['rent']);
+  it.each([
+    [[]],
+    [['report']],
+    [['txs']],
+    [['txs', '--from', '10']],
+    [['txs', '--from', 'ten', '--to', '20']],
+    [['txs', '--from', '0', '--to', '20']],
+    [['txs', '--from', '30', '--to', '20']],
+    [['contracts', 'extra']],
+    [['txs', '--from', '1', '--to', '2', '--limit', '3']],
+  ])('rejects %j', (argv) => {
+    expect(() => parseScanArgs(argv)).toThrow();
   });
 });

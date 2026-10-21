@@ -1,57 +1,37 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { COMMANDS, createScanContext } from '@harness/scanner';
-import { commandSteps, parseScanArgs, USAGE } from './args';
-import { findWorkspaceRoot, resolveFrom } from './paths';
+import { createRpc } from '@harness/chain';
+import { createSql, migrate } from '@harness/storage/pg';
+import { loadEnv } from 'worker/env';
+import { logger } from 'worker/log';
+import { catchUp, type Deps, runContracts, sqlStore, syncLedgers } from 'worker/run';
+import { parseScanArgs } from './args';
 
-const main = async (): Promise<number> => {
-  let args: ReturnType<typeof parseScanArgs>;
+const SCAN_CURSOR = 'scan';
+
+const args = (() => {
   try {
-    args = parseScanArgs(process.argv.slice(2));
+    return parseScanArgs(process.argv.slice(2));
   } catch (error) {
-    console.error(error instanceof Error ? error.message : USAGE);
-    return 2;
-  }
-
-  const root = findWorkspaceRoot(process.env.INIT_CWD ?? process.cwd());
-  const envFile = join(root, '.env');
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
-  const dataDir = resolveFrom(root, process.env.HARNESS_DATA_DIR ?? './data');
-  const reportPath = resolveFrom(root, 'REPORT.md');
-  const ctx = await createScanContext({
-    dataDir,
-    noCache: args.noCache,
-    newSnapshot: args.newSnapshot,
-    limit: args.limit,
-    windowSeconds: args.windowSeconds,
-    concurrency: args.concurrency,
-    env: process.env,
-  });
-  ctx.log(`[scan] data in ${dataDir}`);
-  ctx.log(`[scan] snapshot ledger ${ctx.snapshot.snapshotLedger} at ${ctx.snapshot.snapshotTime}`);
-
-  for (const step of commandSteps(args.command)) {
-    const command = COMMANDS[step];
-    if (!command) {
-      ctx.log(`[scan] ${step} is not available yet; skipped`);
-      continue;
-    }
-    ctx.log(`[scan] ${step} started`);
-    const outcome = await command(ctx, { reportPath });
-    ctx.log(`[scan] ${step} finished with ${outcome.findings} findings`);
-  }
-
-  const totals = ctx.stats();
-  ctx.log(
-    `[scan] requests ${totals.requests}, network ${totals.network}, cache hits ${totals.cacheHits}, gaps ${ctx.gaps.length}`,
-  );
-  return 0;
-};
-
-main().then(
-  (code) => process.exit(code),
-  (error: unknown) => {
-    console.error(error);
+    console.error(error instanceof Error ? error.message : error);
     process.exit(1);
-  },
-);
+  }
+})();
+
+const env = loadEnv();
+const sql = createSql(env.DATABASE_URL);
+const deps: Deps = { rpc: createRpc(env.RPC_URL), store: sqlStore(sql), log: logger };
+
+try {
+  await migrate(sql);
+  if (args.command === 'txs') {
+    const result = await syncLedgers(deps, args, SCAN_CURSOR);
+    logger.info(result, 'ledgers written');
+  } else {
+    if (args.command === 'all') logger.info(await catchUp(deps), 'ledgers written');
+    await runContracts({ ...deps, simulationSource: env.SIMULATION_SOURCE });
+  }
+} catch (error) {
+  logger.error({ err: error }, `scan ${args.command} failed`);
+  process.exitCode = 1;
+} finally {
+  await sql.end();
+}
