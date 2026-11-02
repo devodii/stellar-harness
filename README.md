@@ -6,7 +6,7 @@ Live mainnet: https://www.stellarharness.xyz
 
 Live mainnet report: https://www.stellarharness.xyz/report
 
-Example url: 
+Example url:
 
 ```bash
 curl -X GET "https://www.stellarharness.xyz/api/v1/summary"
@@ -24,4 +24,4 @@ pnpm worker
 pnpm dev
 ```
 
-Set `OPENAI_API_KEY` in `.env`. The app runs at http://localhost:3000 and the worker at http://localhost:8787/health. On first start the worker backfills the last 24 hours of mainnet.
+Set `ANTHROPIC_API_KEY` in `.env`. The app runs at http://localhost:3000 and the worker at http://localhost:8787/health. On first start the worker backfills the last 24 hours of mainnet.
