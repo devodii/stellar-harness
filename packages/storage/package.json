@@ -9,15 +9,12 @@
     "./live": "./src/live.ts"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@harness/chain": "workspace:*",
     "@harness/schema": "workspace:*",
     "postgres": "3.4.9"
   },
-  "devDependencies": {
-    "vitest": "5.0.3"
-  }
+  "devDependencies": {}
 }

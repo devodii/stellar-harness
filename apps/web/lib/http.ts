@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { ApiErrorBody } from './api-schemas';
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly code: string;
   readonly status: number;
 
@@ -27,15 +27,4 @@ export const fetchJson = async <T extends z.ZodType>(
       : new ApiError('INTERNAL', `Request failed with ${response.status}`, response.status);
   }
   return schema.parse(body);
-};
-
-export const toSearchParams = (
-  values: Record<string, string | number | string[] | undefined>,
-): URLSearchParams => {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value === undefined || value === '') continue;
-    for (const item of Array.isArray(value) ? value : [value]) params.append(key, String(item));
-  }
-  return params;
 };

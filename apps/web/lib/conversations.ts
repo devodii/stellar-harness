@@ -2,8 +2,8 @@ import type { HarnessMessage } from '@harness/agent';
 import { z } from 'zod';
 
 export const CONVERSATIONS_KEY = 'harness:conversations:v2';
-export const MAX_CONVERSATIONS = 50;
-export const UNTITLED = 'New chat';
+const MAX_CONVERSATIONS = 50;
+const UNTITLED = 'New chat';
 const TITLE_LENGTH = 60;
 
 export interface Conversation {
@@ -36,7 +36,7 @@ const firstUserText = (messages: HarnessMessage[]): string | undefined =>
     ?.parts.flatMap((part) => (part.type === 'text' ? [part.text] : []))
     .join(' ');
 
-export const conversationTitle = (messages: HarnessMessage[]): string => {
+const conversationTitle = (messages: HarnessMessage[]): string => {
   const text = firstUserText(messages)?.trim();
   if (!text) return UNTITLED;
   return text.length > TITLE_LENGTH ? `${text.slice(0, TITLE_LENGTH - 1)}…` : text;

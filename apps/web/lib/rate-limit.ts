@@ -1,4 +1,4 @@
-export interface RateLimitResult {
+interface RateLimitResult {
   allowed: boolean;
   limit: number;
   remaining: number;
@@ -7,7 +7,7 @@ export interface RateLimitResult {
 
 const MAX_KEYS = 10_000;
 
-export const createSlidingWindowLimiter = (now: () => number = Date.now) => {
+const createSlidingWindowLimiter = (now: () => number = Date.now) => {
   const hits = new Map<string, number[]>();
 
   return (key: string, limit: number, windowSeconds: number): RateLimitResult => {

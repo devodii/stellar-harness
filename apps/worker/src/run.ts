@@ -49,10 +49,10 @@ export type Deps = { rpc: Rpc; store: Store; log: Log; now?: () => Date };
 
 type Range = { from: number; to: number };
 
-export const resumeFrom = (cursor: number | null, oldestLedger: number): number | null =>
+const resumeFrom = (cursor: number | null, oldestLedger: number): number | null =>
   cursor !== null && cursor + 1 >= oldestLedger ? cursor + 1 : null;
 
-export const backfillFrom = (oldestLedger: number, latestLedger: number, closeSeconds: number) =>
+const backfillFrom = (oldestLedger: number, latestLedger: number, closeSeconds: number) =>
   Math.max(oldestLedger, latestLedger - Math.ceil(DAY_SECONDS / closeSeconds));
 
 const syncLedgers = async (
@@ -166,7 +166,7 @@ export const runContracts = async (
   return meta;
 };
 
-export const snapshotDate = (now: Date): string =>
+const snapshotDate = (now: Date): string =>
   new Date(now.getTime() - SNAPSHOT_DELAY_MS - DAY_MS).toISOString().slice(0, 10);
 
 export const writeSnapshotIfDue = async ({

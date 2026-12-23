@@ -4,7 +4,7 @@ import type { Storage } from '@harness/storage';
 export const ProposeActionInput = Action.omit({ id: true, withinPolicy: true, status: true });
 export type ProposeActionInput = typeof ProposeActionInput._output;
 
-export const isWithinPolicy = (policy: Policy, input: ProposeActionInput): boolean =>
+const isWithinPolicy = (policy: Policy, input: ProposeActionInput): boolean =>
   input.operation !== 'unsupported' &&
   policy.allowedOperations.includes(input.operation) &&
   input.estimatedCostXlm !== undefined &&

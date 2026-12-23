@@ -54,7 +54,7 @@ const plainOf = (code: string): string => {
   return info.bucket === 'out_of_scope' ? OUT_OF_SCOPE_PLAIN : info.plain;
 };
 
-export const buildSummary = (summary: LiveSummary, now: Date): SummaryPayload => ({
+const buildSummary = (summary: LiveSummary, now: Date): SummaryPayload => ({
   ...windowOf(summary, now),
   total: summary.total,
   failed: summary.failed,
@@ -68,7 +68,7 @@ export const buildSummary = (summary: LiveSummary, now: Date): SummaryPayload =>
   contracts: summary.contracts,
 });
 
-export const buildCodes = (
+const buildCodes = (
   rows: { code: string; bucket: Bucket; count: number }[],
   window: Window,
 ): CodesPayload => {
@@ -91,7 +91,7 @@ export const buildCodes = (
 
 const OTHER_PLAIN = 'Failures the harness does not act on, grouped into one row.';
 
-export const whatFailedRows = (codes: CodeRow[]): WhatFailedRow[] => {
+const whatFailedRows = (codes: CodeRow[]): WhatFailedRow[] => {
   const known = codes
     .filter((row) => row.bucket !== 'out_of_scope')
     .map((row) => ({ ...row, grouped: [] }));
@@ -111,7 +111,7 @@ export const whatFailedRows = (codes: CodeRow[]): WhatFailedRow[] => {
   ];
 };
 
-export const buildRecent = (rows: FailedTx[], window: Window): RecentPayload => ({
+const buildRecent = (rows: FailedTx[], window: Window): RecentPayload => ({
   ...window,
   failures: rows.map((row) => ({
     ledger: row.ledger,
@@ -124,7 +124,7 @@ export const buildRecent = (rows: FailedTx[], window: Window): RecentPayload => 
   })),
 });
 
-export const buildTopAccounts = (
+const buildTopAccounts = (
   rows: Omit<TopAccount, 'plain'>[],
   window: Window,
 ): TopAccountsPayload => ({
@@ -132,7 +132,7 @@ export const buildTopAccounts = (
   accounts: rows.map((row) => ({ ...row, plain: plainOf(row.dominantCode) })),
 });
 
-export const buildContracts = (
+const buildContracts = (
   rows: ContractCheck[],
   status: ContractStatus,
   checkedAt: string | null,
@@ -158,7 +158,7 @@ const ledgerField = (value: unknown, key: 'startLedger' | 'endLedger'): number |
   return 'summary' in record ? ledgerField(record.summary, key) : null;
 };
 
-export const buildSnapshot = (date: string, snapshot: unknown, now: Date): SnapshotPayload => ({
+const buildSnapshot = (date: string, snapshot: unknown, now: Date): SnapshotPayload => ({
   generatedAt: now.toISOString(),
   startLedger: ledgerField(snapshot, 'startLedger'),
   endLedger: ledgerField(snapshot, 'endLedger'),
@@ -166,10 +166,7 @@ export const buildSnapshot = (date: string, snapshot: unknown, now: Date): Snaps
   snapshot,
 });
 
-export const buildMainnetReport = (
-  summary: SummaryPayload,
-  codes: CodesPayload,
-): MainnetReport => ({
+const buildMainnetReport = (summary: SummaryPayload, codes: CodesPayload): MainnetReport => ({
   summary: {
     total: summary.total,
     failed: summary.failed,

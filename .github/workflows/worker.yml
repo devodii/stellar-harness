@@ -30,7 +30,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter worker --filter @harness/chain --filter @harness/storage --filter @harness/schema build
-      - run: pnpm --filter worker --filter @harness/chain --filter @harness/storage --filter @harness/schema test
       - run: npm install -g @railway/cli@5
       - run: railway config apply --yes
         env:

@@ -37,7 +37,7 @@ const base32 = (bytes: number[]): string => {
 };
 
 /** Returns the C... contract address for a C... id or a raw 32-byte hex id; undefined otherwise. */
-export const toContractId = (value: string): string | undefined => {
+const toContractId = (value: string): string | undefined => {
   if (CONTRACT_ID.test(value)) return value;
   if (!RAW_CONTRACT_HEX.test(value)) return undefined;
   const payload = [
@@ -57,19 +57,6 @@ export const explorerUrl = (
 ): string => {
   const segment = kind === 'contract' ? (toContractId(String(id)) ?? String(id)) : String(id);
   return `${EXPLORER[network]}/${kind}/${encodeURIComponent(segment)}`;
-};
-
-export const subjectHref = (
-  subjectKind: string,
-  subject: string,
-  network: Network = DEFAULT_NETWORK,
-): string | undefined => {
-  if (subjectKind === 'account') return explorerUrl('account', subject, network);
-  if (subjectKind === 'contract') {
-    return toContractId(subject) ? explorerUrl('contract', subject, network) : undefined;
-  }
-  if (subjectKind === 'repo' && subject.startsWith('https://')) return subject;
-  return undefined;
 };
 
 export const REPO_URL = 'https://github.com/devodii/stellar-harness';
